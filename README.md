@@ -1,38 +1,164 @@
-Role Name
-=========
+# Ansible Nginx Role – Linux User & Group Management
 
-A brief description of the role goes here.
+## Project Overview
 
-Requirements
-------------
+This project demonstrates the use of Ansible Roles to automate Nginx installation, website deployment, and Linux user and group management across multiple remote Ubuntu servers.
 
-Any pre-requisites that may not be covered by Ansible itself or the role should be mentioned here. For instance, if the role uses the EC2 module, it may be a good idea to mention in this section that the boto package is required.
+The automation is performed using an Ansible control node to manage ServerA and ServerB.
 
-Role Variables
---------------
+## Technologies Used
 
-A description of the settable variables for this role should go here, including any variables that are in defaults/main.yml, vars/main.yml, and any variables that can/should be set via parameters to the role. Any variables that are read from other roles and/or the global scope (ie. hostvars, group vars, etc.) should be mentioned here as well.
+- Ansible
+- Linux (Ubuntu)
+- YAML
+- Nginx
+- Git & GitHub
+- AWS EC2
 
-Dependencies
-------------
+## Project Architecture
 
-A list of other roles hosted on Galaxy should go here, plus any details in regards to parameters that may need to be set for other roles, or variables that are used from other roles.
+```text
+              Ansible Control Node
+                       |
+                 Ansible Role
+                       |
+             ---------------------
+             |                   |
+          ServerA              ServerB
+             |                   |
+       Nginx Installed     Nginx Installed
+       Website Deployed    Website Deployed
+       Users Created       Users Created
+       Groups Created      Groups Created
+```
 
-Example Playbook
-----------------
+## Role Directory Structure
 
-Including an example of how to use your role (for instance, with variables passed in as parameters) is always nice for users too:
+```text
+nginx/
+├── defaults/
+│   └── main.yml
+├── files/
+│   └── index.html
+├── handlers/
+│   └── main.yml
+├── meta/
+│   └── main.yml
+├── tasks/
+│   └── main.yml
+├── templates/
+├── vars/
+└── README.md
+```
 
-    - hosts: servers
-      roles:
-         - { role: username.rolename, x: 42 }
+## Project Tasks
 
-License
--------
+### 1. Nginx Installation
+- Install Nginx on remote Ubuntu servers.
+- Ensure Nginx is running.
+- Enable Nginx to start automatically during system boot.
 
-BSD
+### 2. Website Deployment
+- Copy a custom `index.html` file to remote servers.
+- Set file ownership and permissions.
+- Use Ansible handlers to restart Nginx when the website file changes.
 
-Author Information
-------------------
+### 3. Linux Group Management
+Create a Linux group:
 
-An optional section for the role authors to include contact information, or a website (HTML is not allowed).
+```yaml
+- name: Ensure group "devops" exists
+  group:
+    name: devops
+    state: present
+```
+
+### 4. Linux User Management
+Create multiple Linux users and add them to the `devops` group.
+
+```yaml
+- name: Add Linux users
+  user:
+    name: "{{ item }}"
+    create_home: yes
+    shell: /bin/bash
+    groups: devops
+    append: yes
+    state: present
+  loop:
+    - fabis
+    - yadav
+    - sahal
+```
+
+## Main Playbook
+
+```yaml
+---
+- name: Nginx Play
+  hosts: all
+  become: true
+
+  roles:
+    - nginx
+```
+
+## Execution Steps
+
+### Step 1: Check Ansible connectivity
+
+```bash
+ansible all -i inventory.ini -m ping
+```
+
+### Step 2: Execute the playbook
+
+```bash
+ansible-playbook playbooknew.yml
+```
+
+### Step 3: Verify Nginx installation
+
+```bash
+ansible all -i inventory.ini -m command -a "systemctl status nginx"
+```
+
+### Step 4: Verify Linux users
+
+```bash
+ansible all -i inventory.ini -m command -a "getent passwd fabis yadav sahal"
+```
+
+### Step 5: Verify Linux group
+
+```bash
+ansible all -i inventory.ini -m command -a "getent group devops"
+```
+
+### Step 6: Verify user group membership
+
+```bash
+ansible all -i inventory.ini -m command -a "id fabis"
+```
+
+## Key Ansible Concepts Learned
+
+- Ansible Roles and directory structure
+- YAML syntax and indentation
+- Package management using the `apt` module
+- Service management using the `service` module
+- File deployment using the `copy` module
+- Linux user management using the `user` module
+- Linux group management using the `group` module
+- Loops using `loop` and `item`
+- Handlers and task notifications
+- Remote server automation using Ansible
+
+## Learning Outcome
+
+Successfully automated Nginx installation, website deployment, and Linux user and group creation across multiple Ubuntu servers using Ansible Roles.
+
+This project provides practical experience in Linux administration, configuration management, and infrastructure automation.
+
+
+GitHub: https://github.com/fabismohammed
