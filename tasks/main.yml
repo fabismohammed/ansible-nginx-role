@@ -1,0 +1,48 @@
+
+#SPDX-License-Identifier: MIT-0
+---
+# tasks file for nginx
+
+# Nginx Installation
+- name: Ensure nginx is installed
+  apt:
+    name: "{{ package_name }}"
+    state: present
+    update_cache: yes
+
+- name: Ensure nginx is started and enabled
+  service:
+    name: "{{ service_name }}"
+    state: started
+    enabled: true
+
+# Copy Website
+- name: Copy index.html to hosts
+  copy:
+    src: "{{ file_src }}"
+    dest: "{{ file_dest }}"
+    owner: "{{ file_owner }}"
+    group: "{{ file_group }}"
+    mode: "0644"
+  notify: Restart Nginx
+
+# Linux Group Management
+- name: Ensure group "devops" exists
+  group:
+    name: devops
+    state: present
+
+# Linux User Management
+- name: Add Linux users
+  user:
+    name: "{{ item }}"
+    create_home: yes
+    shell: /bin/bash
+    groups: devops
+    append: yes
+    state: present
+  loop:
+    - fabis
+    - yadav
+    - sahal
+
